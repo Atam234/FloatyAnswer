@@ -1231,11 +1231,26 @@ class OverlayService : LifecycleService() {
             Intent(this, OverlayService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        return NotificationCompat.Builder(this, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.notif_title))
             .setContentText(getString(R.string.notif_text))
             .setContentIntent(openIntent)
+        // One-tap shortcut to the user's chosen app (Loklok by default) while the bubble runs.
+        try {
+            QuickLaunch.target(this, settings)?.let { app ->
+                QuickLaunch.launchIntent(this, app.packageName)?.let { launch ->
+                    val pending = PendingIntent.getActivity(
+                        this, 2, launch,
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                    )
+                    builder.addAction(0, "Open ${app.label}", pending)
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Quick-launch shortcut unavailable", e)
+        }
+        return builder
             .addAction(0, getString(R.string.notif_stop), stopIntent)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)

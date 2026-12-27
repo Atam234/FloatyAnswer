@@ -100,3 +100,7 @@ Gemma is optional. Without it, ML Kit Translate answers (literal but quick). Wit
 - Auto never sends the screenshot to Gemini when there is no key or no validated internet connection.
 - The **Download Tagalog translation model** button only covers English ↔ Tagalog; other source languages need one online translation first.
 - Offline translation is a best-effort helper: ML Kit is documented for casual translations, and Gemma 3 1B is a small model that can be wrong.
+
+## Quick-launch shortcut
+
+The **Floating bubble** card has an **Open Loklok** button, and the bubble's notification has an **Open Loklok** action. Both open the app with one tap. Loklok is found by its name among the installed apps. Use **Change shortcut app** to pick a different app. The shortcut only opens the other app; the bubble then works on top of it, for example to translate subtitles.

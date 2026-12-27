@@ -91,6 +91,11 @@ class SettingsStore(context: Context) {
         get() = prefs.getString(KEY_OFFLINE_MODEL_NAME, null).orEmpty()
         set(value) = prefs.edit().putString(KEY_OFFLINE_MODEL_NAME, value).apply()
 
+    /** Package of the app opened by the quick-launch shortcut; "" means find Loklok by name. */
+    var quickLaunchPackage: String
+        get() = prefs.getString(KEY_QUICK_LAUNCH, null).orEmpty()
+        set(value) = prefs.edit().putString(KEY_QUICK_LAUNCH, value).apply()
+
     var bubbleX: Int
         get() = prefs.getInt(KEY_BUBBLE_X, 0)
         set(value) = prefs.edit().putInt(KEY_BUBBLE_X, value).apply()
@@ -157,6 +162,7 @@ class SettingsStore(context: Context) {
         const val MODE_OFFLINE = "offline"
         const val MODE_AUTO = "auto"
 
+        private const val KEY_QUICK_LAUNCH = "quick_launch_package"
         private const val KEY_ENGINE_MODE = "engine_mode"
         private const val KEY_OFFLINE_MODEL_NAME = "offline_model_name"
         private const val PREFS_NAME = "floaty_gemini_settings"

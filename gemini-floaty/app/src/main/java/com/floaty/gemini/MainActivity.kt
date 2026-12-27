@@ -160,6 +160,7 @@ class MainActivity : AppCompatActivity() {
         loadSettings()
         refreshStatus()
         refreshOfflineStatus()
+        refreshQuickLaunch()
     }
 
     override fun onResume() {
@@ -568,6 +569,18 @@ class MainActivity : AppCompatActivity() {
         // --- Control card ---
         val controlCard = card()
         val controlBox = cardContent(controlCard, "Floating bubble")
+        quickLaunchButton = MaterialButton(this).apply {
+            isAllCaps = false
+            setOnClickListener { openQuickLaunchApp() }
+        }
+        controlBox.addView(quickLaunchButton, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        controlBox.addView(MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+            text = "Change shortcut app"
+            isAllCaps = false
+            setOnClickListener { chooseQuickLaunchApp() }
+        })
         serviceStatus = TextView(this).apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             typeface = Typeface.DEFAULT_BOLD
@@ -812,6 +825,61 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             Log.w(TAG, "Unable to ask the overlay service to release the offline model", e)
         }
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Quick-launch shortcut (Loklok by default)
+    // ------------------------------------------------------------------------------------------
+
+    private lateinit var quickLaunchButton: MaterialButton
+
+    private fun refreshQuickLaunch() {
+        if (!::quickLaunchButton.isInitialized) return
+        val app = QuickLaunch.target(this, settings)
+        quickLaunchButton.text = if (app != null) {
+            "▶  Open ${app.label}"
+        } else {
+            "Loklok not found: tap to choose an app"
+        }
+    }
+
+    private fun openQuickLaunchApp() {
+        val app = QuickLaunch.target(this, settings)
+        if (app == null) {
+            chooseQuickLaunchApp()
+            return
+        }
+        val intent = QuickLaunch.launchIntent(this, app.packageName)
+        if (intent == null) {
+            toast("${app.label} can't be opened")
+            return
+        }
+        if (!OverlayService.isRunning) {
+            toast("Tip: start the floating bubble first so you can use it on top of ${app.label}.")
+        }
+        startActivity(intent)
+    }
+
+    private fun chooseQuickLaunchApp() {
+        val apps = QuickLaunch.launchableApps(this)
+        if (apps.isEmpty()) {
+            toast("No apps found")
+            return
+        }
+        val labels = apps.map { it.label }.toTypedArray()
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Shortcut opens…")
+            .setItems(labels) { _, which ->
+                settings.quickLaunchPackage = apps[which].packageName
+                refreshQuickLaunch()
+                toast("Shortcut set to ${apps[which].label}. Restart the bubble to update its notification.")
+            }
+            .setNeutralButton("Auto (find Loklok)") { _, _ ->
+                settings.quickLaunchPackage = ""
+                refreshQuickLaunch()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun card(): MaterialCardView = MaterialCardView(this).apply {

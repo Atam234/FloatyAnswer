@@ -12,6 +12,14 @@
     <!-- The draw-to-select overlay cancels on KEYCODE_BACK via dispatchKeyEvent. Android 16
          (targetSdk 36) stops delivering that key to apps that participate in predictive back,
          so opt out until the overlay switches to an OnBackInvokedCallback. -->
+    <!-- Lets the "Open Loklok" shortcut find launchable apps on Android 11+. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="false"
